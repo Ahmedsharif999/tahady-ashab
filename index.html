@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحدي الأصحاب 🎲</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"تحدي الأصحاب","short_name":"تحدي","start_url":".","display":"standalone","background_color":"%23667eea","theme_color":"%23667eea","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/3094/3094777.png","sizes":"512x512","type":"image/png"}]}'>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; color: #fff; overflow-x: hidden;
+  }
+  .card {
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 26px;
+    padding: 28px 22px;
+    width: 100%; max-width: 500px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    text-align: center;
+    animation: fadeIn .5s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+  h1 { font-size: 1.5rem; margin-bottom: 6px; letter-spacing: .5px; }
+  .sub { font-size: .9rem; opacity: .85; margin-bottom: 18px; line-height: 1.6; }
+  
+  input[type="text"] {
+    width: 100%; padding: 13px 16px; border-radius: 14px; border: none;
+    font-size: 1rem; margin-bottom: 10px; outline: none; background: #fff; color: #333;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: .2s;
+  }
+  input[type="text"]:focus { box-shadow: 0 4px 20px rgba(255,209,102,0.6); }
+  
+  button {
+    padding: 12px 16px; border-radius: 14px; border: none; cursor: pointer;
+    font-size: .95rem; font-weight: 700; transition: .2s; font-family: inherit;
+  }
+  button:active { transform: scale(.96); }
+  
+  .btn-main { background: linear-gradient(135deg, #ffd166, #ffbe33); color: #333; width: 100%; margin-top: 6px; box-shadow: 0 6px 20px rgba(255,190,51,0.4); }
+  .btn-main:hover { box-shadow: 0 8px 26px rgba(255,190,51,0.6); }
+  .btn-secondary { background: rgba(255,255,255,0.22); color:#fff; width: 100%; margin-top: 8px; }
+  
+  .players { list-style: none; margin: 12px 0; text-align: right; }
+  .players li {
+    background: rgba(255,255,255,0.15); padding: 9px 13px; border-radius: 12px;
+    margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size:.95rem;
+    animation: slideIn .3s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-15px); } to { opacity: 1; transform: translateX(0); } }
+  .players li button { background: #ff6b6b; color: #fff; padding: 3px 10px; font-size: .75rem; border-radius: 8px; }
+  
+  .rounds { display: flex; gap: 8px; justify-content: center; margin: 14px 0; }
+  .rounds button { flex: 1; background: rgba(255,255,255,0.15); color: #fff; font-weight: 600; }
+  .rounds button.active { background: linear-gradient(135deg, #ffd166, #ffbe33); color: #333; box-shadow: 0 4px 14px rgba(255,190,51,0.4); }
+  
+  .turn { font-size: 1rem; opacity: .9; margin-bottom: 4px; }
+  .who { font-size: 1.3rem; font-weight: 800; color: #ffd166; text-shadow: 0 2px 6px rgba(0,0,0,.3); margin-bottom: 14px; animation: pulse 1.2s infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.03); } }
+  
+  .question-box {
+    background: #fff; color: #333; border-radius: 18px; padding: 22px 18px;
+    font-size: 1.1rem; font-weight: 600; line-height: 1.7; margin: 14px 0;
+    min-height: 95px; display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 0 3px #ffd166, 0 6px 20px rgba(0,0,0,0.15);
+    animation: zoomIn .35s ease;
+  }
+  @keyframes zoomIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+  .question-box.speed { box-shadow: inset 0 0 0 3px #ff6b6b, 0 6px 20px rgba(255,107,107,0.4); }
+  
+  .timer-box { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 10px; font-size: .95rem; opacity: .9; }
+  .timer { font-size: 1.6rem; font-weight: 800; color: #ffd166; min-width: 55px; transition: color .3s; }
+  .timer.warn { color: #ff6b6b; animation: shake .4s infinite; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+  
+  .actions { display: flex; gap: 8px; margin-top: 10px; }
+  .actions button { flex: 1; }
+  .btn-skip { background: rgba(255,255,255,0.25); color: #fff; }
+  .btn-skip:disabled { opacity: .4; cursor: not-allowed; }
+  
+  .hidden { display: none !important; }
+  .progress { font-size: .8rem; opacity: .8; margin-top: 12px; }
+  
+  .scoreboard { list-style: none; margin: 14px 0; text-align: right; }
+  .scoreboard li { background: rgba(255,255,255,0.15); padding: 11px 15px; border-radius: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; font-weight: 600; animation: slideIn .4s ease; }
+  .scoreboard li:first-child { background: linear-gradient(135deg, #ffd166, #ffbe33); color: #333; }
+  
+  .toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, #ef476f, #d00000); color: #fff;
+    padding: 12px 24px; border-radius: 14px; font-weight: 700; opacity: 0; transition: opacity .3s, transform .3s;
+    pointer-events: none; z-index: 99; text-align: center; max-width: 90%; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(5px); }
+  
+  .choice-buttons { display: flex; gap: 10px; margin: 14px 0; }
+  .choice-buttons button { flex: 1; padding: 26px 10px; font-size: 1.1rem; border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+  .btn-truth { background: linear-gradient(135deg, #06d6a0, #05b184); color: #fff; }
+  .btn-dare { background: linear-gradient(135deg, #ef476f, #d00000); color: #fff; }
+  
+  .vote-list { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+  .vote-list button { background: rgba(255,255,255,0.15); color: #fff; text-align: right; padding: 13px 15px; border-radius: 12px; font-weight: 600; transition: .2s; }
+  .vote-list button:hover { background: rgba(255,255,255,0.32); transform: translateX(-3px); }
+  
+  .luck-card { background: linear-gradient(135deg, #06d6a0, #118ab2); color: #fff; padding: 26px; border-radius: 20px; font-size: 1.15rem; font-weight: 700; margin: 14px 0; line-height: 1.6; box-shadow: 0 12px 34px rgba(6,214,160,0.4); animation: zoomIn .4s ease; }
+  .punishment { background: linear-gradient(135deg, #ef476f, #d00000); color: #fff; padding: 22px; border-radius: 18px; font-size: 1.1rem; font-weight: 700; margin: 14px 0; line-height: 1.7; box-shadow: 0 12px 34px rgba(239,71,111,0.45); animation: zoomIn .5s ease; }
+  
+  .sound-toggle { position: fixed; top: 14px; left: 14px; background: rgba(255,255,255,0.2); color: #fff; border: none; width: 44px; height: 44px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; z-index: 100; backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+
+<button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="تشغيل/إيقاف الصوت">🔊</button>
+
+<div class="card">
+
+  <div id="startScreen">
+    <h1>🎲 تحدي الأصحاب</h1>
+    <p class="sub">صراحة • تحدي • تصويت • سرعة • حظ 🎉</p>
+    <input type="text" id="nameInput" placeholder="اكتب اسم اللاعب واضغط Enter" />
+    <button class="btn-main" onclick="addPlayer()">➕ إضافة اللاعب</button>
+    <ul class="players" id="playersList"></ul>
+    <p style="margin-top:12px;font-size:.9rem">اختار عدد الجولات:</p>
+    <div class="rounds" id="roundsBox">
+      <button onclick="setRounds(3)" class="active">3</button>
+      <button onclick="setRounds(5)">5</button>
+      <button onclick="setRounds(10)">10</button>
+    </div>
+    <button class="btn-main" onclick="startGame()">🚀 ابدأ اللعبة</button>
+    <button class="btn-secondary" onclick="clearPlayers()">🗑️ مسح كل الأسماء</button>
+  </div>
+
+  <div id="gameScreen" class="hidden">
+    <p class="turn" id="turnLabel">الدور الحالي</p>
+    <div class="who" id="whoAsks"></div>
+
+    <div id="choiceScreen" class="hidden">
+      <p style="margin-bottom:6px">اختار نوع السؤال:</p>
+      <div class="choice-buttons">
+        <button class="btn-truth" onclick="chooseType('truth')">😇 صراحة</button>
+        <button class="btn-dare" onclick="chooseType('dare')">😈 تحدي</button>
+      </div>
+    </div>
+
+    <div id="normalQuestion" class="hidden">
+      <div class="timer-box">⏱️ <span class="timer" id="timer">30</span> ثانية</div>
+      <div class="question-box" id="questionBox">السؤال</div>
+      <div class="actions">
+        <button class="btn-main" onclick="answerCorrect()">✅ جاوبنا ➡️</button>
+        <button class="btn-skip" id="skipBtn" onclick="skipQuestion()">⏭️ تخطي (2)</button>
+      </div>
+    </div>
+
+    <div id="voteScreen" class="hidden">
+      <div class="question-box" id="voteQuestion" style="box-shadow: inset 0 0 0 3px #118ab2, 0 6px 20px rgba(17,138,178,0.3);"></div>
+      <p style="font-size:.9rem; opacity:.85; margin-bottom:6px;">صوّتوا — اضغطوا على الاسم:</p>
+      <div class="vote-list" id="voteList"></div>
+    </div>
+
+    <div id="luckScreen" class="hidden">
+      <div class="luck-card" id="luckCard"></div>
+      <button class="btn-main" onclick="afterLuck()">تمام ➡️</button>
+    </div>
+
+    <p class="progress" id="progress"></p>
+  </div>
+
+  <div id="endScreen" class="hidden">
+    <h1>🎉 خلصت اللعبة!</h1>
+    <p class="sub">الترتيب النهائي:</p>
+    <ul class="scoreboard" id="scoreboard"></ul>
+    <!-- هنا هتظهر عقوبة الخاسر -->
+    <div class="punishment hidden" id="punishmentBox"></div>
+    <button class="btn-main" onclick="location.reload()">🔄 العب تاني</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ================== الأصوات ==================
+let audioCtx = null, soundEnabled = true;
+function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
+function toggleSound() { soundEnabled = !soundEnabled; document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇'; if (soundEnabled) { initAudio(); beep(880, 0.1, 'sine', 0.15); } }
+function beep(freq, dur, type = 'sine', vol = 0.2, delay = 0) { if (!soundEnabled) return; initAudio(); const t = audioCtx.currentTime + delay; const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur); }
+const Sfx = {
+  click: () => beep(700, .06, 'square', .1), addPlayer: () => { beep(523, .08, 'sine', .15); beep(784, .1, 'sine', .15, .08); },
+  start: () => { beep(523, .1, 'sine', .2); beep(659, .1, 'sine', .2, .1); beep(784, .15, 'sine', .2, .2); },
+  turn: () => { beep(440, .08, 'triangle', .15); beep(660, .1, 'triangle', .15, .08); }, question: () => beep(880, .12, 'sine', .15),
+  correct: () => { beep(523, .08, 'sine', .2); beep(659, .08, 'sine', .2, .08); beep(1046, .15, 'sine', .25, .16); },
+  skip: () => { beep(400, .08, 'sawtooth', .15); beep(300, .1, 'sawtooth', .15, .08); }, tick: () => beep(1200, .03, 'square', .06),
+  warn: () => beep(500, .08, 'square', .12), timeUp: () => { beep(400, .15, 'sawtooth', .2); beep(300, .2, 'sawtooth', .2, .15); },
+  vote: () => { beep(660, .08, 'triangle', .18); beep(880, .1, 'triangle', .18, .08); },
+  luck: () => { beep(523, .1, 'sine', .2); beep(784, .1, 'sine', .2, .1); beep(1046, .1, 'sine', .2, .2); beep(1318, .2, 'sine', .25, .3); },
+  win: () => { [523, 659, 784, 1046, 1318].forEach((n, i) => beep(n, .15, 'sine', .22, i * .13)); },
+  punish: () => { beep(220, .2, 'sawtooth', .25); beep(165, .3, 'sawtooth', .25, .2); }
+};
+
+// ================== بنك الأسئلة ==================
+const truthQuestions = ["لو صحيت لقيت نفسك مكان صاحبك، أول حاجة هتعملها إيه؟ 😂","مين فينا لو اتسجن ظلم كنا هنصدقه إنه بريء؟ 😐","إيه أكتر حاجة بتخاف تقولها لحد فينا؟","لو هتسافر مع واحد بس مننا تختار مين وليه؟","إيه أكتر موقف محرج حصل لك وأنت معانا؟","لو هتبيع واحد فينا بـ1000 جنيه هتبيع مين؟ 😂","مين فينا أكثر واحد بيكذب وهو بيحلف؟","إيه أول انطباع أخدته عني لما شفتني؟","مين فينا لو اتصلت بيه الساعة 3 الفجر هيصحى يساعدك؟","إيه أكتر حاجة بتضايقك في شخصيتي؟","إيه أكتر سر بينا ومحدش يعرفه؟","مين فينا أكثر واحد بيزعل بسرعة؟","إيه اللي نفسك تقوله لصاحبك ده بس مش قادر؟","لو هتغير اسم واحد فينا هتسميه إيه؟","مين فينا أكثر واحد بيفكر في نفسه بس؟","مين فينا اللي لو حصلت مشكلة هو اللي هيحلها؟","إيه أكتر حاجة نفسك تغيرها فينا كأصحاب؟","إيه أكتر حاجة مش بتقولها لأصحابك وبتخبيها؟","لو هتدي لقب لكل واحد فينا هتسميه إيه؟","مين فينا اللي هيفضل معاك لآخر العمر؟"];
+const dareQuestions = ["قلّد صوت واحد فينا لحد ما نعرف مين هو 🎤","اغني مقطع من أغنية بصوت عالي 🎶","اعمل رقصة لمدة 10 ثواني 💃","قول 3 حاجات بتحبها في اللي قدامك بسرعة","اتصل بأول رقم في آخر مكالمات وقوله وحشتني 😂","قلّد طريقة كلام واحد فينا","اعمل وشوش غريبة لمدة 10 ثواني 😝","قول نكتة لو محدش ضحك تاخد عقوبة زيادة","اعمل 5 سكوات 🏋️","اتكلم بصوت طفل لمدة دقيقة","قف على رجل واحدة لمدة 20 ثانية","اعمل إعلان عن منتج وهمي 😂","قول أسماء كل اللي في الغرفة بترتيب عكسي","اعمل مقابلة وهمية مع نفسك","غني اسمك على نغمة أي أغنية","اعمل حركة رياضية 10 ثواني","قول أنا أحلى واحد فينا 5 مرات","اتكلم بلهجة مختلفة لمدة دقيقة","اعمل تقليد لحيوان لحد ما حد يخمن","قول 5 حاجات في الغرفة بسرعة"];
+const voteQuestions = ["مين فينا أكثر واحد بيكذب؟","مين فينا أكثر واحد بيتأخر عن ميعاده؟","مين فينا أكثر واحد بيحب يتكلم عن نفسه؟","مين فينا أكثر واحد بيزعل بسرعة؟","مين فينا هيتجوز الأول؟ 😂","مين فينا أكثر واحد بيفكر في نفسه؟","مين فينا أكثر واحد بيرغي كتير؟","مين فينا أكثر واحد غامض؟","مين فينا أكثر واحد جدير بالثقة؟","مين فينا أكثر واحد بيعمل نفسه مشغول؟","مين فينا أكثر واحد بيضحك على نفسه؟","مين فينا هيفضل معانا لآخر العمر؟"];
+const speedQuestions = ["اسم 3 حاجات في المطبخ","اسم 3 ماركات عربيات","اسم 3 أكلات مصرية","اسم 3 أفلام عربية","اسم 3 لاعبين كورة","اسم 3 حاجات لونها أحمر","اسم 3 دول أوروبية","اسم 3 أسماء أولاد","اسم 3 أسماء بنات","اسم 3 حاجات في الشنطة","اسم 3 حيوانات","اسم 3 نجوم","اسم 3 مشروبات","اسم 3 حاجات بتلبسها","اسم 3 مطاعم"];
+
+const luckCards = [
+  { text: "🎁 خد نقطة زيادة مجاناً!", effect: (n) => { scores[n] += 1; } },
+  { text: "🔄 بدّل دورك مع اللاعب اللي بعدك!", effect: () => { currentTurn = (currentTurn + 1) % players.length; } },
+  { text: "🎯 النقطة الجاية مضاعفة!", effect: (n) => { doubleNext = n; } },
+  { text: "😇 ارتاح جولة (هتتخطى دورك)", effect: () => { currentTurn = (currentTurn + 1) % players.length; } },
+  { text: "💥 خد نقطتين! لأنك محظوظ", effect: (n) => { scores[n] += 2; } },
+  { text: "🔥 اسأل سؤال إضافي لأي حد", effect: () => {} }
+];
+// عقوبات الخاسر
+const punishments = ["اعمل رقصة 30 ثانية 💃","قلّد شخصية من أصحابك لمدة دقيقة 🎭","غني أغنية كاملة 🎶","اتصل بصاحبك وقوله بحبك 😂","اعمل 10 سكوات 🏋️","قول 10 حاجات بتحبها في اللي حواليك","اعمل إعلان مضحك عن نفسك 😝","اتكلم بلهجة مختلفة دقيقتين","اعمل مقابلة وهمية مع نفسك","قول نكتة لو محدش ضحك تعيدها 3 مرات 😂"];
+
+// ================== المتغيرات ==================
+let players=[], rounds=3, currentRound=1, currentTurn=0;
+let usedTruth=new Set(), usedDare=new Set(), usedSpeed=new Set(), usedVote=new Set(), usedLuck=new Set();
+let skipsLeft=2, scores={}, doubleNext=null, timerInterval=null, timeLeft=30, lastTickSecond=-1;
+const TIMER_SECONDS=30;
+let currentQuestionType='truth';
+
+function savePlayers() { localStorage.setItem('quiz_final', JSON.stringify(players)); }
+function loadPlayers() { try { const s = JSON.parse(localStorage.getItem('quiz_final')); if (Array.isArray(s)) players = s; } catch(e) {} }
+
+const nameInput = document.getElementById('nameInput');
+nameInput.addEventListener('keypress', e => { if (e.key === 'Enter') addPlayer(); });
+
+function addPlayer() {
+  const n = nameInput.value.trim(); if (!n) return;
+  if (players.includes(n)) { showToast('الاسم موجود!'); return; }
+  if (players.length >= 10) { showToast('الحد 10 لاعبين'); return; }
+  players.push(n); nameInput.value = ''; savePlayers(); renderPlayers(); Sfx.addPlayer();
+}
+
+function renderPlayers() {
+  const l = document.getElementById('playersList'); l.innerHTML = '';
+  players.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${i+1}. ${p}</span>`;
+    const b = document.createElement('button');
+    b.textContent = 'حذف'; b.onclick = () => { players.splice(i,1); savePlayers(); renderPlayers(); Sfx.click(); };
+    li.appendChild(b); l.appendChild(li);
+  });
+}
+
+function clearPlayers() { if (!confirm('متأكد من مسح الأسماء؟')) return; players = []; savePlayers(); renderPlayers(); Sfx.click(); }
+function setRounds(n) { rounds = n; document.querySelectorAll('#roundsBox button').forEach(b => b.classList.remove('active')); event.target.classList.add('active'); Sfx.click(); }
+
+function startGame() {
+  if (players.length < 2) { showToast('لازم لاعبين اتنين على الأقل!'); return; }
+  currentRound = 1; currentTurn = 0; skipsLeft = 2;
+  [usedTruth, usedDare, usedSpeed, usedVote, usedLuck].forEach(s => s.clear());
+  scores = {}; players.forEach(p => scores[p] = 0); doubleNext = null;
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+  Sfx.start(); showTurn();
+}
+
+function showTurn() {
+  hideAll();
+  const asker = players[currentTurn], answerer = players[(currentTurn+1) % players.length];
+  document.getElementById('turnLabel').textContent = `الجولة ${currentRound} من ${rounds}`;
+  document.getElementById('whoAsks').textContent = `${asker} يسأل ${answerer}`;
+  document.getElementById('progress').textContent = `اللاعب ${currentTurn+1} من ${players.length}`;
+  Sfx.turn();
+  const total = (currentRound - 1) * players.length + currentTurn;
+  if (total > 0 && total % 3 === 0 && Math.random() < 0.4) { showLuck(); return; }
+  if (Math.random() < 0.25) { showVote(); return; }
+  document.getElementById('choiceScreen').classList.remove('hidden');
+}
+
+function hideAll() {
+  ['choiceScreen', 'normalQuestion', 'voteScreen', 'luckScreen'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  clearInterval(timerInterval);
+}
+
+function chooseType(t) {
+  currentQuestionType = t; document.getElementById('choiceScreen').classList.add('hidden'); Sfx.click();
+  if (Math.random() < 0.3) { showSpeed(); return; }
+  showNormalQuestion();
+}
+
+function showNormalQuestion() {
+  document.getElementById('normalQuestion').classList.remove('hidden');
+  const q = document.getElementById('questionBox'); q.classList.remove('speed');
+  let text;
+  if (currentQuestionType === 'truth') {
+    if (usedTruth.size >= truthQuestions.length) usedTruth.clear();
+    do { text = truthQuestions[Math.floor(Math.random() * truthQuestions.length)]; } while (usedTruth.has(text)); usedTruth.add(text);
+  } else {
+    if (usedDare.size >= dareQuestions.length) usedDare.clear();
+    do { text = dareQuestions[Math.floor(Math.random() * dareQuestions.length)]; } while (usedDare.has(text)); usedDare.add(text);
+  }
+  q.textContent = text;
+  document.getElementById('skipBtn').disabled = skipsLeft <= 0;
+  document.getElementById('skipBtn').textContent = `⏭️ تخطي (${skipsLeft})`;
+  Sfx.question(); startTimer(TIMER_SECONDS);
+}
+
+function showSpeed() {
+  document.getElementById('normalQuestion').classList.remove('hidden');
+  const q = document.getElementById('questionBox'); q.classList.add('speed');
+  let text; if (usedSpeed.size >= speedQuestions.length) usedSpeed.clear();
+  do { text = speedQuestions[Math.floor(Math.random() * speedQuestions.length)]; } while (usedSpeed.has(text)); usedSpeed.add(text);
+  q.textContent = `⚡ سرعة: ${text}`;
+  document.getElementById('skipBtn').disabled = true;
+  document.getElementById('skipBtn').textContent = '⏭️ تخطي (مقفول)';
+  Sfx.warn(); startTimer(5);
+}
+
+function startTimer(s) { clearInterval(timerInterval); timeLeft = s; lastTickSecond = -1; updateTimer(); timerInterval = setInterval(() => { timeLeft--; updateTimer(); if (timeLeft <= 0) { clearInterval(timerInterval); onTimeUp(); } }, 1000); }
+function updateTimer() { const e = document.getElementById('timer'); e.textContent = timeLeft; e.classList.toggle('warn', timeLeft <= 10); if (timeLeft <= 5 && timeLeft > 0 && timeLeft !== lastTickSecond) { Sfx.tick(); lastTickSecond = timeLeft; } }
+function onTimeUp() { Sfx.timeUp(); showToast('خلص الوقت! ⏰'); setTimeout(nextTurn, 1000); }
+
+function skipQuestion() {
+  if (skipsLeft <= 0) return; skipsLeft--;
+  document.getElementById('skipBtn').disabled = skipsLeft <= 0;
+  document.getElementById('skipBtn').textContent = `⏭️ تخطي (${skipsLeft})`;
+  Sfx.skip();
+  let text;
+  if (currentQuestionType === 'truth') { do { text = truthQuestions[Math.floor(Math.random() * truthQuestions.length)]; } while (usedTruth.has(text)); usedTruth.add(text); }
+  else { do { text = dareQuestions[Math.floor(Math.random() * dareQuestions.length)]; } while (usedDare.has(text)); usedDare.add(text); }
+  document.getElementById('questionBox').textContent = text;
+  startTimer(TIMER_SECONDS);
+}
+
+function showVote() {
+  document.getElementById('voteScreen').classList.remove('hidden');
+  let q; if (usedVote.size >= voteQuestions.length) usedVote.clear();
+  do { q = voteQuestions[Math.floor(Math.random() * voteQuestions.length)]; } while (usedVote.has(q)); usedVote.add(q);
+  document.getElementById('voteQuestion').textContent = `🗳️ ${q}`;
+  const l = document.getElementById('voteList'); l.innerHTML = '';
+  players.forEach(p => { const b = document.createElement('button'); b.textContent = p; b.onclick = () => { scores[p] = (scores[p] || 0) + 1; Sfx.vote(); showToast(`${p} خد نقطة! 🎉`); setTimeout(nextTurn, 800); }; l.appendChild(b); });
+}
+
+function showLuck() {
+  document.getElementById('luckScreen').classList.remove('hidden');
+  let c; if (usedLuck.size >= luckCards.length) usedLuck.clear();
+  do { c = luckCards[Math.floor(Math.random() * luckCards.length)]; } while (usedLuck.has(c.text)); usedLuck.add(c.text);
+  document.getElementById('luckCard').textContent = c.text;
+  Sfx.luck(); c.effect(players[currentTurn]);
+}
+
+function afterLuck() { document.getElementById('luckScreen').classList.add('hidden'); document.getElementById('choiceScreen').classList.remove('hidden'); Sfx.click(); }
+
+function answerCorrect() {
+  clearInterval(timerInterval);
+  const a = players[(currentTurn+1) % players.length];
+  let pts = 1;
+  if (doubleNext === a) { pts = 2; doubleNext = null; showToast('نقطة مضاعفة! 🎯'); }
+  scores[a] = (scores[a] || 0) + pts;
+  Sfx.correct(); nextTurn();
+}
+
+function nextTurn() {
+  clearInterval(timerInterval);
+  currentTurn++;
+  if (currentTurn >= players.length) { currentTurn = 0; currentRound++; skipsLeft = 2; }
+  if (currentRound > rounds) { endGame(); return; }
+  showTurn();
+}
+
+function endGame() {
+  clearInterval(timerInterval);
+  document.getElementById('gameScreen').classList.add('hidden');
+  document.getElementById('endScreen').classList.remove('hidden');
+  Sfx.win();
+  const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+  const ul = document.getElementById('scoreboard'); ul.innerHTML = '';
+  sorted.forEach(([n,s],i) => { const li = document.createElement('li'); li.innerHTML = `<span>${i===0?'🏆 ':''}${n}</span><span>${s} نقطة</span>`; ul.appendChild(li); });
+  
+  // تحديد الخاسر وعقوبته
+  const loser = sorted[sorted.length-1][0];
+  const p = punishments[Math.floor(Math.random() * punishments.length)];
+  const pb = document.getElementById('punishmentBox');
+  pb.classList.remove('hidden');
+  pb.innerHTML = `<div style="font-size:.9rem;margin-bottom:8px; color:#fff;">😈 الخاسر هو: <b>${loser}</b></div><div style="font-size:1.1rem; color:#ffd166;">العقوبة: ${p}</div>`;
+  
+  setTimeout(() => Sfx.punish(), 1500);
+}
+
+function showToast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); }
+
+loadPlayers(); renderPlayers();
+</script>
+</body>
+</html>
